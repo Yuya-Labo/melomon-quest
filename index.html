@@ -3837,6 +3837,7 @@ class AppController {
     this.isTransitioning = false;
     this.startTime = Date.now();
     this.sessionMistakes = [];
+    this.activeQuestion = null;
 
     this.friendsUnlocked = {
       wolf: false,
@@ -3986,7 +3987,11 @@ class AppController {
     }
 
     const bank = NOTE_BANK[clef];
-    const note = bank[Math.floor(Math.random() * bank.length)];
+    const prevMidi = (this.activeQuestion && this.activeQuestion.note) ? this.activeQuestion.note.midi : null;
+    const candidates = (prevMidi !== null && bank.length > 1)
+      ? bank.filter(n => n.midi !== prevMidi)
+      : bank;
+    const note = candidates[Math.floor(Math.random() * candidates.length)];
     this.activeQuestion = { clef, note };
     this.updateKeyboardRange();
 
